@@ -1,0 +1,2 @@
+import Link from "next/link";import {ArrowUpRight,Clock3} from "lucide-react";import type {Service} from "@/lib/catalog";
+export function ServiceCard({service}:{service:Service}){return <Link className="servicecard" href={"/servicos/"+service.slug}><div className="servicecardtop"><span>{service.category}</span><ArrowUpRight size={18}/></div><h3>{service.name}</h3><p>{service.intro}</p><div className="servicecardbottom"><span><Clock3 size={14}/>{service.duration}</span><b>Ver serviço <span>→</span></b></div></Link>}

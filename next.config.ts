@@ -1,1 +1,3 @@
-import type { NextConfig } from "next"; const config:NextConfig={poweredByHeader:false}; export default config;
+import type { NextConfig } from "next";
+const nextConfig: NextConfig = { poweredByHeader: false };
+export default nextConfig;
