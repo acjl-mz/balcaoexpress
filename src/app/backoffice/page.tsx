@@ -40,7 +40,7 @@ export default async function BackofficeDashboard() {
       <article><span><ClipboardList size={18}/> Pedidos registados</span><strong>{totalResult.count || 0}</strong><small>Total de processos registados</small></article>
       <article><span><Clock3 size={18}/> Em análise</span><strong>{awaiting}</strong><small>Novos ou em revisão</small></article>
       <article><span><Wallet size={18}/> Comprovativos pendentes</span><strong>{paymentsResult.count || 0}</strong><small>Aguardam conferência manual</small></article>
-      <article><span><FileCheck2 size={18}/> Recebidos hoje</span><strong>{todayCount}</strong><small>Data local do servidor</small></article>
+      <article><span><FileCheck2 size={18}/> Recebidos hoje</span><strong>{todayCount}</strong><small>Dia local em Maputo</small></article>
     </div>
     <section className="backoffice-panel"><div className="backoffice-panel-head"><div><span className="eyebrow">OPERAÇÃO COMERCIAL</span><h2>Pedidos recentes</h2></div><div className="backoffice-panel-tools"><span>{requests.length} registos</span><Link href="/backoffice/pedidos">Ver todos os pedidos <ArrowUpRight size={14}/></Link></div></div>
       {requests.length ? <div className="backoffice-table-wrap"><table className="backoffice-table"><thead><tr><th>Referência</th><th>Cliente</th><th>Serviço</th><th>Estado</th><th>Valor</th><th></th></tr></thead><tbody>
