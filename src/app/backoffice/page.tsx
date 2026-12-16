@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowUpRight, ClipboardList, Clock3, Wallet, FileCheck2, LogOut } from "lucide-react";
+import { ArrowUpRight, ClipboardList, Clock3, Wallet, FileCheck2 } from "lucide-react";
 import { hasBackofficeAccess } from "@/lib/backoffice/auth";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { BackofficeLogoutButton } from "@/components/BackofficeLogoutButton";
