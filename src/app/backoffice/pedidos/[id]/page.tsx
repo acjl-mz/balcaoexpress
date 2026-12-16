@@ -4,6 +4,7 @@ import { ArrowLeft, FileText, Download, UserRound, CreditCard } from "lucide-rea
 import { hasBackofficeAccess } from "@/lib/backoffice/auth";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { BackofficeLogoutButton } from "@/components/BackofficeLogoutButton";
+import { BackofficeRequestActions } from "@/components/BackofficeRequestActions";
 
 export const dynamic = "force-dynamic";
 export default async function RequestDetail({params}:{params:Promise<{id:string}>}) {
@@ -31,6 +32,7 @@ export default async function RequestDetail({params}:{params:Promise<{id:string}
     <dl className="backoffice-dl"><dt>Estado comercial</dt><dd>{request.commercial_status}</dd><dt>Estado operacional</dt><dd>{request.operational_status}</dd><dt>Estado financeiro</dt><dd>{request.financial_status}</dd><dt>Valor proposto</dt><dd>{money(request.amount_total)}</dd><dt>Valor recebido</dt><dd>{money(request.amount_paid)}</dd></dl>
    </section>
   </div>
+  <BackofficeRequestActions id={id} commercialStatus={request.commercial_status} operationalStatus={request.operational_status} amountTotal={request.amount_total} payments={payments.map(payment=>({id:payment.id,status:payment.status}))}/>
   <section className="backoffice-panel"><div className="backoffice-panel-head"><div><span className="eyebrow">BRIEFING</span><h2>Informação submetida</h2></div></div>
    {(answersResult.data||[]).map(answer=><div className="backoffice-answer" key={answer.id}><strong>{answer.question}</strong><p>{answer.answer}</p></div>)}
   </section>
