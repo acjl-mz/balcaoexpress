@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useCallback,useEffect,useState} from "react";
 import {ClipboardList,Plus,RefreshCw,CalendarClock,UserRound,CheckCircle2} from "lucide-react";
 type Person={user_id:string;full_name:string;email:string};
 type Task={id:string;title:string;description:string;status:"open"|"in_progress"|"blocked"|"completed"|"cancelled";priority:"low"|"normal"|"high"|"urgent";assigned_to:string|null;due_at:string|null;completed_at:string|null};
@@ -8,8 +8,8 @@ const priorities={low:"Baixa",normal:"Normal",high:"Alta",urgent:"Urgente"};
 export function BackofficeTaskManager({requestId}:{requestId:string}){
  const [tasks,setTasks]=useState<Task[]>([]),[staff,setStaff]=useState<Person[]>([]),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[message,setMessage]=useState("");
  const [title,setTitle]=useState(""),[description,setDescription]=useState(""),[priority,setPriority]=useState<Task["priority"]>("normal"),[assigned,setAssigned]=useState(""),[due,setDue]=useState("");
- async function load(){setLoading(true);try{const r=await fetch("/api/backoffice/pedidos/"+requestId+"/tarefas",{cache:"no-store"});const j=await r.json();if(!r.ok)throw Error(j.error);setTasks(j.tasks||[]);setStaff(j.staff||[])}catch(e){setMessage(e instanceof Error?e.message:"Erro ao carregar tarefas.")}finally{setLoading(false)}}
- useEffect(()=>{void load()},[requestId]);
+ const load=useCallback(async()=>{setLoading(true);try{const r=await fetch("/api/backoffice/pedidos/"+requestId+"/tarefas",{cache:"no-store"});const j=await r.json();if(!r.ok)throw Error(j.error);setTasks(j.tasks||[]);setStaff(j.staff||[])}catch(e){setMessage(e instanceof Error?e.message:"Erro ao carregar tarefas.")}finally{setLoading(false)}},[requestId]);
+ useEffect(()=>{void load()},[load]);
  async function update(id:string,body:Record<string,unknown>){setSaving(true);setMessage("");try{const r=await fetch("/api/backoffice/pedidos/"+requestId+"/tarefas",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,...body})});const j=await r.json();if(!r.ok)throw Error(j.error);setTasks(old=>old.map(t=>t.id===id?j.task:t));setMessage("Tarefa actualizada e registada no histórico.")}catch(e){setMessage(e instanceof Error?e.message:"Não foi possível actualizar.")}finally{setSaving(false)}}
  async function create(e:React.FormEvent){e.preventDefault();setSaving(true);setMessage("");try{const r=await fetch("/api/backoffice/pedidos/"+requestId+"/tarefas",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,description,priority,assigned_to:assigned||null,due_at:due?new Date(due).toISOString():null})});const j=await r.json();if(!r.ok)throw Error(j.error);setTitle("");setDescription("");setPriority("normal");setAssigned("");setDue("");setMessage("Tarefa criada e registada no histórico.");await load()}catch(e){setMessage(e instanceof Error?e.message:"Não foi possível criar.")}finally{setSaving(false)}}
  return <section className="backoffice-panel backoffice-task-panel"><div className="backoffice-panel-head"><div><span className="eyebrow">EXECUÇÃO E RESPONSABILIDADES</span><h2>Plano de tarefas</h2></div><ClipboardList size={20}/></div>
