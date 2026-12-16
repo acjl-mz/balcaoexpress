@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { createClient } from "@supabase/supabase-js";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { backofficeCookieName, backofficeSessionSeconds, createBackofficeSessionToken } from "@/lib/backoffice/auth";
 
@@ -27,7 +28,10 @@ export async function POST(request: NextRequest) {
     if (!expected || expected.length < 14) return NextResponse.json({ error: "O acesso reservado ainda não foi configurado pela ACJL." }, { status: 503 });
 
     const ip = (request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip") || "unknown").split(",")[0].trim();
-    const supabase = createAdminSupabaseClient();
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const publicKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
+    if (!supabaseUrl || !publicKey) throw new Error("Supabase login rate limit is not configured.");
+    const supabase = createClient(supabaseUrl, publicKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const ipHash = ipDigest(ip);
     const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
     const { count, error: countError } = await supabase.from("backoffice_login_attempts").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("created_at", since);
