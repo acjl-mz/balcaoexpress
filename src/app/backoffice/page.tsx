@@ -4,12 +4,15 @@ import { ArrowUpRight, ClipboardList, Clock3, Wallet, FileCheck2 } from "lucide-
 import { hasBackofficeAccess } from "@/lib/backoffice/auth";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { BackofficeLogoutButton } from "@/components/BackofficeLogoutButton";
+import { BackofficeStaffManager } from "@/components/BackofficeStaffManager";
+import { getBackofficeStaff } from "@/lib/backoffice/auth";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Back-office | BalcaoExpress" };
 
 export default async function BackofficeDashboard() {
   if (!(await hasBackofficeAccess())) redirect("/backoffice/entrar");
+  const staff = await getBackofficeStaff();
   const db = createAdminSupabaseClient();
   const [requestsResult, paymentsResult] = await Promise.all([
     db.from("service_requests").select("id,reference,service_name,commercial_status,financial_status,operational_status,amount_total,amount_paid,submitted_at,customer_id").order("submitted_at", { ascending: false }).limit(100),
@@ -38,6 +41,7 @@ export default async function BackofficeDashboard() {
         {requests.map(item=>{const customer=customers.get(item.customer_id);return <tr key={item.id}><td><strong>{item.reference}</strong><small>{new Date(item.submitted_at).toLocaleDateString("pt-MZ")}</small></td><td>{customer?.name || "—"}<small>{customer?.phone || customer?.email || "Sem contacto"}</small></td><td>{item.service_name}</td><td><span className={"status-pill status-"+item.operational_status}>{item.operational_status.replaceAll("_"," ")}</span></td><td>{money(item.amount_total)}</td><td><Link className="backoffice-open" href={"/backoffice/pedidos/"+item.id}>Abrir <ArrowUpRight size={14}/></Link></td></tr>})}
       </tbody></table></div> : <div className="backoffice-empty"><ClipboardList size={28}/><h3>Ainda não existem pedidos</h3><p>Os pedidos submetidos no site aparecerão aqui automaticamente.</p></div>}
     </section>
+    {staff?.role === "super_admin" && <BackofficeStaffManager/>}
     <p className="backoffice-footnote">Os comprovativos bancários são sempre validados manualmente. A recepção de um ficheiro não confirma o pagamento.</p>
   </div></main>;
 }
