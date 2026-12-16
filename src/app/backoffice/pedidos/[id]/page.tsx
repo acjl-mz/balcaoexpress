@@ -5,6 +5,8 @@ import { hasBackofficeAccess } from "@/lib/backoffice/auth";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { BackofficeLogoutButton } from "@/components/BackofficeLogoutButton";
 import { BackofficeRequestActions } from "@/components/BackofficeRequestActions";
+import { BackofficeTaskManager } from "@/components/BackofficeTaskManager";
+
 
 export const dynamic = "force-dynamic";
 export default async function RequestDetail({params}:{params:Promise<{id:string}>}) {
@@ -37,6 +39,7 @@ export default async function RequestDetail({params}:{params:Promise<{id:string}
    </section>
   </div>
   <BackofficeRequestActions id={id} commercialStatus={request.commercial_status} operationalStatus={request.operational_status} amountTotal={request.amount_total} payments={payments.map(payment=>({id:payment.id,status:payment.status}))}/>
+  <BackofficeTaskManager requestId={id}/>
   <section className="backoffice-panel"><div className="backoffice-panel-head"><div><span className="eyebrow">BRIEFING</span><h2>Informação submetida</h2></div></div>
    {(answersResult.data||[]).map(answer=><div className="backoffice-answer" key={answer.id}><strong>{answer.question}</strong><p>{answer.answer}</p></div>)}
   </section>
