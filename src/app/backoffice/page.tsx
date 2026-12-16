@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowUpRight, ClipboardList, Clock3, Wallet, FileCheck2 } from "lucide-react";
+import { ArrowUpRight, ClipboardList, Clock3, Wallet, FileCheck2, ListTodo } from "lucide-react";
 import { hasBackofficeAccess } from "@/lib/backoffice/auth";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { BackofficeLogoutButton } from "@/components/BackofficeLogoutButton";
@@ -42,6 +42,7 @@ export default async function BackofficeDashboard() {
       <article><span><Wallet size={18}/> Comprovativos pendentes</span><strong>{paymentsResult.count || 0}</strong><small>Aguardam conferência manual</small></article>
       <article><span><FileCheck2 size={18}/> Recebidos hoje</span><strong>{todayCount}</strong><small>Dia local em Maputo</small></article>
     </div>
+    <Link className="backoffice-task-center-link" href="/backoffice/tarefas"><span className="backoffice-task-center-icon"><ListTodo size={21}/></span><span><strong>Centro de tarefas</strong><small>Distribuição de trabalho, prazos e acompanhamento da equipa.</small></span><span className="backoffice-task-center-action">Abrir centro <ArrowUpRight size={15}/></span></Link>
     <section className="backoffice-panel"><div className="backoffice-panel-head"><div><span className="eyebrow">OPERAÇÃO COMERCIAL</span><h2>Pedidos recentes</h2></div><div className="backoffice-panel-tools"><span>{requests.length} registos</span><Link href="/backoffice/pedidos">Ver todos os pedidos <ArrowUpRight size={14}/></Link></div></div>
       {requests.length ? <div className="backoffice-table-wrap"><table className="backoffice-table"><thead><tr><th>Referência</th><th>Cliente</th><th>Serviço</th><th>Estado</th><th>Valor</th><th></th></tr></thead><tbody>
         {requests.map(item=>{const customer=customers.get(item.customer_id);return <tr key={item.id}><td><strong>{item.reference}</strong><small>{new Date(item.submitted_at).toLocaleDateString("pt-MZ")}</small></td><td>{customer?.name || "—"}<small>{customer?.phone || customer?.email || "Sem contacto"}</small></td><td>{item.service_name}</td><td><span className={"status-pill status-"+item.operational_status}>{item.operational_status.replaceAll("_"," ")}</span></td><td>{money(item.amount_total)}</td><td><Link className="backoffice-open" href={"/backoffice/pedidos/"+item.id}>Abrir <ArrowUpRight size={14}/></Link></td></tr>})}
