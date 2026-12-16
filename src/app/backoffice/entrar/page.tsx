@@ -15,9 +15,9 @@ export default async function BackofficeLoginPage() {
       <div className="backoffice-lock"><LockKeyhole size={25}/></div>
       <span className="eyebrow">AUTENTICAÇÃO DA EQUIPA</span>
       <h2>Entrar no back-office</h2>
-      <p>Introduza a palavra-passe de acesso fornecida pela administração ACJL. Não partilhe esta credencial com clientes.</p>
+      <p>Introduza o email profissional e a senha da sua conta individual, criada pelo super administrador ACJL.</p>
       <BackofficeLoginForm/>
-      <div className="backoffice-secure-note"><ShieldCheck size={17}/> Sessão privada, protegida e com expiração automática após 8 horas.</div>
+      <div className="backoffice-secure-note"><ShieldCheck size={17}/> Sessão individual protegida pelo Supabase Auth.</div>
       <Link className="backoffice-backlink" href="/">Voltar ao BalcaoExpress</Link>
     </div></section>
   </div></SiteShell>;
