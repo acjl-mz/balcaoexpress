@@ -23,7 +23,7 @@ export default async function RequestDetail({params}:{params:Promise<{id:string}
  const money=(value:number|null)=>value==null?"Por definir":new Intl.NumberFormat("pt-MZ",{style:"currency",currency:"MZN"}).format(value);
  return <main className="backoffice-dashboard"><div className="backoffice-wrap">
   <div className="backoffice-detail-top"><Link href="/backoffice"><ArrowLeft size={16}/> Voltar aos pedidos</Link><BackofficeLogoutButton/></div>
-  <div className="backoffice-topline"><div><span className="eyebrow">PROCESSO · {request.reference}</span><h1>{request.service_name}</h1><p>Recebido em {new Date(request.submitted_at).toLocaleString("pt-MZ")}</p></div><span className="status-pill status-{request.operational_status}">{request.operational_status.replaceAll("_"," ")}</span></div>
+  <div className="backoffice-topline"><div><span className="eyebrow">PROCESSO · {request.reference}</span><h1>{request.service_name}</h1><p>Recebido em {new Date(request.submitted_at).toLocaleString("pt-MZ")}</p></div><span className={"status-pill status-"+request.operational_status}>{request.operational_status.replaceAll("_"," ")}</span></div>
   <div className="backoffice-detail-grid">
    <section className="backoffice-panel"><div className="backoffice-panel-head"><div><span className="eyebrow">IDENTIFICAÇÃO</span><h2>Dados do cliente</h2></div><UserRound size={20}/></div>
     <dl className="backoffice-dl"><dt>Nome</dt><dd>{customer?.name||"—"}</dd><dt>Empresa</dt><dd>{customer?.company||"—"}</dd><dt>Telefone / WhatsApp</dt><dd>{customer?.phone||"—"}</dd><dt>Email</dt><dd>{customer?.email||"—"}</dd><dt>NUIT</dt><dd>{customer?.nuit||"—"}</dd><dt>Localização</dt><dd>{customer?.location||"—"}</dd></dl>
