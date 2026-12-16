@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const statuses = ["open","in_progress","blocked","completed","cancelled"] as const;
 const priorities = ["low","normal","high","urgent"] as const;
-type TaskInput = { title?: unknown; description?: unknown; status?: unknown; priority?: unknown; assigned_to?: unknown; due_at?: unknown };
+type TaskInput = { id?: unknown; title?: unknown; description?: unknown; status?: unknown; priority?: unknown; assigned_to?: unknown; due_at?: unknown };
 function validText(value: unknown, min: number, max: number) { return typeof value === "string" && value.trim().length >= min && value.length <= max; }
 
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -69,11 +69,11 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const origin = request.headers.get("origin");
   if (origin && origin !== request.nextUrl.origin) return NextResponse.json({ error: "Pedido não autorizado." }, { status: 403 });
   try {
-    const { id } = await params;
-    if (!uuidPattern.test(id)) return NextResponse.json({ error: "Tarefa inválida." }, { status: 400 });
+    const { id: requestId } = await params;
     const body = await request.json() as TaskInput;
+    if (!uuidPattern.test(requestId) || typeof body.id !== "string" || !uuidPattern.test(body.id)) return NextResponse.json({ error: "Processo ou tarefa inválidos." }, { status: 400 });
     const db = createAdminSupabaseClient();
-    const { data: current, error: loadError } = await db.from("backoffice_tasks").select("*").eq("id", id).maybeSingle();
+    const { data: current, error: loadError } = await db.from("backoffice_tasks").select("*").eq("id", body.id).eq("request_id", requestId).maybeSingle();
     if (loadError || !current) return NextResponse.json({ error: "Tarefa não encontrada." }, { status: 404 });
     const changes: Record<string, unknown> = { updated_by: actor.user_id, updated_at: new Date().toISOString() };
     if (body.title !== undefined) { if (!validText(body.title, 3, 180)) return NextResponse.json({ error: "O título deve ter entre 3 e 180 caracteres." }, { status: 400 }); changes.title = body.title.trim(); }
@@ -87,7 +87,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     }
     if (body.due_at !== undefined) { if (body.due_at !== null && (typeof body.due_at !== "string" || Number.isNaN(Date.parse(body.due_at)))) return NextResponse.json({ error: "Prazo inválido." }, { status: 400 }); changes.due_at = body.due_at; }
     if (Object.keys(changes).length === 2) return NextResponse.json({ error: "Nenhuma alteração indicada." }, { status: 400 });
-    const { data, error } = await db.from("backoffice_tasks").update(changes).eq("id", id).select("*").single();
+    const { data, error } = await db.from("backoffice_tasks").update(changes).eq("id", body.id as string).eq("request_id", requestId).select("*").single();
     if (error) throw error;
     return NextResponse.json({ task: data });
   } catch (error) {
