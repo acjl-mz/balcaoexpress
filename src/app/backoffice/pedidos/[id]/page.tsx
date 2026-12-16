@@ -19,6 +19,7 @@ export default async function RequestDetail({params}:{params:Promise<{id:string}
   db.from("request_history").select("*").eq("request_id",id).order("created_at",{ascending:false}).limit(30),
   db.from("process_documents").select("*").eq("request_id",id).order("created_at",{ascending:false})
  ]);
+ if(customerResult.error||answersResult.error||paymentsResult.error||historyResult.error||documentsResult.error) throw new Error("Não foi possível carregar todos os elementos do processo.");
  const customer=customerResult.data; const payments=paymentsResult.data||[];
  const paymentFiles=await Promise.all(payments.map(async payment=>{const {data}=await db.storage.from("request-private-files").createSignedUrl(payment.proof_path,300);return {id:payment.id,url:data?.signedUrl||null}}));
  const documents=documentsResult.data||[];
