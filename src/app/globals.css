@@ -579,3 +579,17 @@ p { margin-top: 0; }
 .backoffice-history strong { display:block; color:var(--navy); font-size:12px; }
 @media(max-width:900px) { .backoffice-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:700px) { .backoffice-wrap { width:calc(100% - 30px); } .backoffice-dashboard { padding:27px 0 50px; } .backoffice-topline { align-items:flex-start; flex-direction:column; } .backoffice-topline h1 { font-size:30px; } .backoffice-login-card { padding:25px 21px; } .backoffice-panel { padding:17px; } .backoffice-detail-grid { grid-template-columns:1fr; } .backoffice-dl { grid-template-columns:120px minmax(0,1fr); } .backoffice-payment { align-items:flex-start; flex-direction:column; } .backoffice-history { flex-direction:column; gap:5px; } .backoffice-detail-top { align-items:flex-start; } }
+
+.backoffice-action-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-bottom:17px; }
+.backoffice-action-grid label,.backoffice-review-note { display:grid; gap:7px; color:var(--navy); font:700 11px/1.4 var(--font-heading); }
+.backoffice-action-grid select,.backoffice-action-grid input,.backoffice-review-note textarea { width:100%; min-height:45px; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); font:500 13px/1.4 var(--font-body); }
+.backoffice-review-list { margin-top:23px; padding-top:18px; border-top:1px solid var(--line); }
+.backoffice-review-list h3 { margin:0 0 12px; font-size:15px; }
+.backoffice-review-row { display:flex; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid #EEF1F4; }
+.backoffice-review-row span { flex:1; color:var(--ink); font-size:12px; }
+.backoffice-review-row button { min-height:35px; padding:7px 11px; border:1px solid #C8DED1; border-radius:7px; background:#E7F3EC; color:#276044; font:700 10px/1.2 var(--font-heading); }
+.backoffice-review-row button.reject { border-color:#F0D0D0; background:#FBEAEA; color:#923B3B; }
+.backoffice-review-note { margin-top:14px; }
+.backoffice-review-note textarea { min-height:70px; resize:vertical; }
+.backoffice-action-message { margin:12px 0 0; color:var(--success); font-size:12px; }
+@media(max-width:700px){.backoffice-action-grid{grid-template-columns:1fr}.backoffice-review-row{flex-wrap:wrap}.backoffice-review-row span{flex-basis:100%}}
