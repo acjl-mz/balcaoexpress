@@ -1,44 +1,14 @@
 import "server-only";
-import { createHmac, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
-
-const COOKIE_NAME = "be_backoffice_session";
-const SESSION_SECONDS = 8 * 60 * 60;
-
-function secret() {
-  const value = process.env.BACKOFFICE_SESSION_SECRET;
-  if (!value || value.length < 32) throw new Error("BACKOFFICE_SESSION_SECRET must contain at least 32 characters.");
-  return value;
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+export type StaffRole = "super_admin" | "staff";
+export type StaffProfile = { user_id:string; email:string; full_name:string; role:StaffRole; is_active:boolean };
+export async function getBackofficeStaff():Promise<StaffProfile|null>{
+ const supabase=await createSupabaseServerClient();
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user||!user.email)return null;
+ const {data,error}=await supabase.from("backoffice_staff").select("user_id,email,full_name,role,is_active").eq("user_id",user.id).maybeSingle();
+ if(error||!data||!data.is_active||data.email.toLowerCase()!==user.email.toLowerCase())return null;
+ return data as StaffProfile;
 }
-
-function signature(payload: string) {
-  return createHmac("sha256", secret()).update(payload).digest("base64url");
-}
-
-export function createBackofficeSessionToken() {
-  const payload = Buffer.from(JSON.stringify({ role: "staff", exp: Math.floor(Date.now() / 1000) + SESSION_SECONDS })).toString("base64url");
-  return payload + "." + signature(payload);
-}
-
-export function isValidBackofficeSession(token: string | undefined) {
-  if (!token) return false;
-  const [payload, supplied, extra] = token.split(".");
-  if (!payload || !supplied || extra) return false;
-  let expected: string;
-  try { expected = signature(payload); } catch { return false; }
-  const a = Buffer.from(supplied);
-  const b = Buffer.from(expected);
-  if (a.length !== b.length || !timingSafeEqual(a, b)) return false;
-  try {
-    const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { role?: string; exp?: number };
-    return decoded.role === "staff" && typeof decoded.exp === "number" && decoded.exp > Math.floor(Date.now() / 1000);
-  } catch { return false; }
-}
-
-export async function hasBackofficeAccess() {
-  const jar = await cookies();
-  return isValidBackofficeSession(jar.get(COOKIE_NAME)?.value);
-}
-
-export const backofficeCookieName = COOKIE_NAME;
-export const backofficeSessionSeconds = SESSION_SECONDS;
+export async function hasBackofficeAccess(){return Boolean(await getBackofficeStaff())}
+export async function hasSuperAdminAccess(){return (await getBackofficeStaff())?.role==="super_admin"}
