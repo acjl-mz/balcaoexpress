@@ -17,7 +17,7 @@ export default async function BackofficeTasksPage({searchParams}:{searchParams:P
  const params=await searchParams, db=createAdminSupabaseClient();
  const status=states.includes(params.status as typeof states[number])?params.status!:"";
  const priority=priorities.includes(params.priority as typeof priorities[number])?params.priority!:"";
- const assigned=params.assigned||"", view=params.view==="mine"?"mine":"all";
+ const assigned=params.assigned||"", view=params.view==="mine"?"mine":params.view==="overdue"?"overdue":"all";
  const page=Math.max(1,Math.min(1000,Number.parseInt(params.page||"1",10)||1)), pageSize=30;
  const staffResult=await db.from("backoffice_staff").select("user_id,full_name,email").eq("is_active",true).order("full_name");
  if(staffResult.error)throw new Error("Não foi possível carregar a equipa.");
@@ -27,9 +27,9 @@ export default async function BackofficeTasksPage({searchParams}:{searchParams:P
  if(priority)query=query.eq("priority",priority);
  if(assigned==="unassigned")query=query.is("assigned_to",null);
  else if(assigned)query=query.eq("assigned_to",assigned);
- if(view==="mine"){const actor=(await import("@/lib/backoffice/auth")).getBackofficeStaff;const current=await actor();if(current)query=query.eq("assigned_to",current.user_id);}
+ if(view==="mine"){const current=await (await import("@/lib/backoffice/auth")).getBackofficeStaff();if(current)query=query.eq("assigned_to",current.user_id);}
  const now=new Date();
- if(params.view==="overdue")query=query.lt("due_at",now.toISOString()).not("status","in",'("completed","cancelled")');
+ if(view==="overdue")query=query.lt("due_at",now.toISOString()).not("status","in",'("completed","cancelled")');
  const from=(page-1)*pageSize;
  const {data,error,count}=await query.order("due_at",{ascending:true,nullsFirst:false}).order("created_at",{ascending:false}).range(from,from+pageSize-1);
  if(error)throw new Error("Não foi possível carregar as tarefas.");
