@@ -30,3 +30,23 @@ body{font-size:16px;line-height:1.55;color:var(--ink);-webkit-font-smoothing:ant
 .requestform label{font-size:13px}.requestform input:not([type=checkbox]),.requestform textarea{font-size:15px;min-height:46px}.requestform h3{font-size:12px}.formhead p{font-size:14px}.formnotice{font-size:13px;line-height:1.6}.formerror{font-size:13px}
 .infocard h3{font-size:20px}.infocard p,.successbox p{font-size:15px;line-height:1.65}.plaincontent p,.plaincontent li{font-size:16px;line-height:1.7}:focus-visible{outline:3px solid #e5a63b;outline-offset:3px}
 @media(max-width:700px){.brand-symbol{width:39px;height:39px}.brand-word b{font-size:17px}.brand-word small{font-size:8px}.hero h1{font-size:clamp(39px,10vw,48px)}.hero p{font-size:15px}.categoryinfo h3{font-size:16px}.categoryinfo p{font-size:12px}.feature-copy p,.green-inner p,.final-inner p{font-size:14px}.servicecard p{font-size:13px}.footgrid>div>p{font-size:12px}.pageintro p{font-size:15px}}
+/* Final palette harmonisation and minimum readable sizing */
+.nav nav a{color:#40576a}.nav nav a:hover{color:var(--teal)}
+.navcta,.searchbox button{background:var(--navy)}
+.button.yellow{background:var(--yellow);color:#17324d}
+.eyebrow{color:var(--teal)}
+.green-panel{background:var(--navy)}
+.green-inner li svg,.feature-copy li svg{color:var(--teal)}
+.categoryphoto:after{background:linear-gradient(0deg,#10283eaa,transparent 62%)}
+.categorycard{border-color:#e2e8ed;box-shadow:0 5px 14px #17324d0a}
+.categorycard:hover,.servicecard:hover{box-shadow:0 13px 28px #17324d16}
+.searchbox{border-color:#dfe6ec}
+.searchbox input{font-size:15px}
+.quicklinks{color:#647687}
+.categoryinfo p,.servicecard p,.feature-copy p,.green-inner p,.track-banner p,.final-inner p,.pageintro p,.detailbody p,.formhead p,.formnotice,.plaincontent p,.plaincontent li{line-height:1.65}
+.categoryinfo p{min-height:0}
+.categoryinfo strong,.sectionlinks a,.sectionlink,.track-banner>a,.servicecardbottom b{color:var(--teal)}
+.requestform h3{color:#9a6a16}
+.requestform input:not([type=checkbox]),.requestform textarea{border-color:#d5e0e8}
+.infocard,.trackform,.requestform{border-color:#dfe6ec}
+@media(max-width:700px){.hero h1{font-size:clamp(38px,9.8vw,47px)}.eyebrow{font-size:10px}.categoryinfo p{font-size:12px}.categoryinfo strong{font-size:12px}}
