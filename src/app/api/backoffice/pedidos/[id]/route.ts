@@ -96,9 +96,10 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       changes.operational_status = body.operational_status;
     }
     if (body.amount_total !== undefined) {
-      if (body.amount_total !== null &&
+      if ((body.amount_total === null && Number(current.amount_paid) > 0) ||
+        (body.amount_total !== null &&
         (typeof body.amount_total !== "number" || !Number.isFinite(body.amount_total) ||
-         body.amount_total < 0 || body.amount_total < Number(current.amount_paid))) {
+         body.amount_total < 0 || body.amount_total < Number(current.amount_paid)))) {
         return NextResponse.json({ error: "O valor total deve ser válido e não inferior ao valor já recebido." }, { status: 400 });
       }
       changes.amount_total = body.amount_total;
