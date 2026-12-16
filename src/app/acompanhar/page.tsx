@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {SiteShell,PageIntro} from "@/components/SiteShell";
 export default function Track(){return <SiteShell><div className="tracking-page">
   <PageIntro eyebrow="ACOMPANHAMENTO" title="Tem uma referência de pedido?" description="A referência permite à equipa localizar o seu pedido. Nesta fase, o acompanhamento é feito directamente com a ACJL."/>
